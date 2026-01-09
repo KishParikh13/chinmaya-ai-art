@@ -1,11 +1,11 @@
 # AI Illustration Sandbox - Implementation Checklist
 
 ## Current Status
-**Last Updated:** 2026-01-09 00:26
+**Last Updated:** 2026-01-09 00:30
 
 **Phase:** Phase 1 - Core Functionality (MVP) in progress
 
-**Progress:** ~30% of Phase 1 complete
+**Progress:** ~40% of Phase 1 complete
 
 **Completed:**
 - ✅ Vite + React + TypeScript project initialized
@@ -18,12 +18,12 @@
 - ✅ **Project tracking system** (PROJECT_RULES.md, CHANGELOG.md)
 - ✅ **Folder structure complete** - services, hooks, types, context directories created
 - ✅ **Type definitions complete** - openai.types.ts, storage.types.ts, app.types.ts implemented
+- ✅ **Services layer complete** - image.service.ts, openai.service.ts, storage.service.ts implemented
 
 **Next Steps:**
-1. Build services layer (image.service.ts, openai.service.ts, storage.service.ts)
-2. Create custom hooks (useImageStorage, useReferenceImages, useImageGeneration)
-3. Implement AppContext for state management
-4. Build UI components
+1. Create custom hooks (useImageStorage, useReferenceImages, useImageGeneration)
+2. Implement AppContext for state management
+3. Build UI components
 
 ---
 
@@ -75,40 +75,44 @@
   - [x] `PresetImage` interface
   - [x] `Toast` and `ToastType` types
 
-## 4. Services Layer
+## 4. Services Layer ✅ COMPLETE
 
 ### 4.1 Image Service
-- [ ] `src/services/image.service.ts`
-  - [ ] `toBase64()` - Convert File/Blob to base64
-  - [ ] `base64ToFile()` - Convert base64 to File
-  - [ ] `validateImage()` - Validate PNG, square, <4MB
-  - [ ] `ensureSquare()` - Crop/resize to square using canvas
-  - [ ] `createThumbnail()` - Generate thumbnail
-  - [ ] `downloadBlob()` - Trigger browser download
-  - [ ] `stripDataPrefix()` - Remove data URL prefix for storage
-  - [ ] `restoreDataPrefix()` - Add data URL prefix for display
+- [x] `src/services/image.service.ts`
+  - [x] `toBase64()` - Convert File/Blob to base64
+  - [x] `base64ToFile()` - Convert base64 to File
+  - [x] `validateImage()` - Validate PNG, square, <4MB
+  - [x] `ensureSquare()` - Crop/resize to square using canvas
+  - [x] `createThumbnail()` - Generate thumbnail
+  - [x] `downloadBlob()` - Trigger browser download
+  - [x] `stripDataPrefix()` - Remove data URL prefix for storage
+  - [x] `restoreDataPrefix()` - Add data URL prefix for display
+  - [x] `generateFilename()` - Generate descriptive filenames
 
 ### 4.2 OpenAI Service
-- [ ] `src/services/openai.service.ts`
-  - [ ] Initialize OpenAI client with `dangerouslyAllowBrowser: true`
-  - [ ] `editImage()` function using `openai.images.edit()`
-    - [ ] Use `gpt-image-1.5` model
-    - [ ] Set `response_format: 'b64_json'`
-    - [ ] Accept image, prompt, mask, n, size parameters
-    - [ ] Return array of GeneratedImage
-  - [ ] `validateApiKey()` function
-  - [ ] Error mapping function (401, 429, 400, 500, etc.)
+- [x] `src/services/openai.service.ts`
+  - [x] Initialize OpenAI client with `dangerouslyAllowBrowser: true`
+  - [x] `editImage()` function using `openai.images.edit()`
+    - [x] Use `gpt-image-1.5` model
+    - [x] Set `response_format: 'b64_json'`
+    - [x] Accept image, prompt, mask, n, size parameters
+    - [x] Return array of GeneratedImage
+  - [x] `validateApiKey()` function
+  - [x] Error mapping function (401, 429, 400, 500, etc.)
+  - [x] `estimateCost()` - Cost estimation function
 
 ### 4.3 Storage Service
-- [ ] `src/services/storage.service.ts`
-  - [ ] Create Dexie database class extending Dexie
-  - [ ] Define `images` table with schema
-  - [ ] Add indexes: id, type, timestamp
-  - [ ] `saveImage()` function
-  - [ ] `getImages()` function with optional type filter
-  - [ ] `deleteImage()` function
-  - [ ] `getImageById()` function
-  - [ ] `clearAll()` function with optional type filter
+- [x] `src/services/storage.service.ts`
+  - [x] Create Dexie database class extending Dexie
+  - [x] Define `images` table with schema
+  - [x] Add indexes: id, type, timestamp
+  - [x] `saveImage()` function
+  - [x] `getImages()` function with optional type filter
+  - [x] `deleteImage()` function
+  - [x] `getImageById()` function
+  - [x] `clearAll()` function with optional type filter
+  - [x] `getImageCount()` - Count images by type
+  - [x] `getStorageUsage()`, `checkStorageQuota()` - Storage monitoring
 
 ## 5. Custom Hooks
 - [ ] `src/hooks/useImageStorage.ts`
