@@ -1,0 +1,116 @@
+# Changelog - AI Illustration Sandbox
+
+All notable changes to this project will be documented in this file.
+
+---
+
+## [2026-01-09] - 00:20 - Project Automation & Documentation
+
+**Status**: ✅ Verified by User
+
+**Changes**:
+- Created: `.claude/instructions.md` - Auto-loaded project instructions for all future chat sessions
+- Created: `PROJECT_RULES.md` - Detailed workflow documentation for progress tracking
+- Created: `CHANGELOG.md` - This change log file (initial version)
+- Created: `README.md` - Comprehensive project documentation with setup instructions
+- Modified: `todo.md` - Updated current status section with new tracking system
+- Modified: `plan.md` - Added project tracking to completed items
+
+**Notes**:
+- `.claude/instructions.md` will be automatically loaded in every new Claude Code session
+- Ensures consistent progress tracking across all work sessions
+- Documentation workflow: CHANGELOG.md → todo.md → plan.md (in that order)
+- All three tracking files are now synchronized
+
+---
+
+## [2026-01-09] - 00:15 - Preset Images Setup Complete
+
+**Status**: ✅ Verified by User
+
+**Changes**:
+- Created: `public/presets/` directory
+- Created: `public/presets/manifest.json` (metadata for 5 preset images)
+- Created: `public/presets/preset-1.png` (512x512, 87KB)
+- Created: `public/presets/preset-2.png` (512x512, 86KB)
+- Created: `public/presets/preset-3.png` (512x512, 87KB)
+- Created: `public/presets/preset-4.png` (512x512, 40KB)
+- Created: `public/presets/preset-5.png` (512x512, 93KB)
+- Modified: `todo.md` - Marked Section 2 (Preset Images Setup) as complete
+- Created: `PROJECT_RULES.md` - Documentation for progress tracking workflow
+- Created: `CHANGELOG.md` - This file
+
+**Notes**:
+- Converted user-provided JPG images to PNG format using sips
+- All images meet OpenAI requirements: PNG format, square, under 4MB
+- Images are tracked in git (not in .gitignore)
+- Section 2 of implementation checklist is now complete
+
+---
+
+## [2026-01-09] - 00:05 - Documentation Review and Status Update
+
+**Status**: ⏳ Pending Verification
+
+**Changes**:
+- Modified: `plan.md` - Added "Current Implementation Status" section with completed items and next steps
+- Modified: `todo.md` - Added "Current Status" summary and marked Section 1 items as complete
+- Updated: Progress tracking shows project at ~20% complete (Phase 1)
+
+**Notes**:
+- Reviewed existing codebase against plan and todo documents
+- Identified gaps: missing folders (services, hooks, types, context, public/presets)
+- Next priority: Complete folder structure and implement services layer
+
+---
+
+## [2026-01-09] - 00:00 - Initial Project Setup Complete
+
+**Status**: ⏳ Pending Verification
+
+**Changes**:
+- Created: Vite + React + TypeScript project structure
+- Created: `src/components/ui/` - shadcn/ui components (button, card, input, textarea, select, dialog, tabs)
+- Created: `src/lib/utils.ts` - shadcn utility helpers
+- Created: `src/index.css` - Tailwind CSS with shadcn theme variables
+- Created: `src/App.tsx` - Basic app scaffold
+- Created: `src/main.tsx` - Entry point
+- Created: `.env` file with `VITE_OPENAI_API_KEY`
+- Created: `.env.example` - Template for API key
+- Modified: `.gitignore` - Added .env, node_modules, dist, public/.DS_Store
+- Created: `components.json` - shadcn/ui configuration
+- Created: `tailwind.config.js` - Tailwind configuration
+- Created: `postcss.config.js` - PostCSS configuration
+- Created: `tsconfig.json` - TypeScript configuration
+- Created: `vite.config.ts` - Vite configuration
+- Created: `package.json` - Dependencies and scripts
+- Created: `.eslintrc.cjs` - ESLint configuration
+- Created: `playwright.config.ts` - E2E testing setup
+
+**Dependencies Installed**:
+- Core: `openai` (v6.15.0), `dexie` (v4.2.1), `dexie-react-hooks` (v4.2.0)
+- UI: `lucide-react`, `sonner`, `react-dropzone`, `date-fns`
+- Styling: `tailwindcss`, Radix UI components, `class-variance-authority`
+- Dev: `@playwright/test`, `eslint`, `typescript`, `vite`
+
+**Notes**:
+- All tooling and dependencies installed successfully
+- Tailwind CSS fully configured with shadcn/ui theme
+- TypeScript path aliases configured (@/components, @/lib, @/hooks)
+- Ready to begin core implementation (services layer)
+
+---
+
+## Legend
+
+**Verification Status**:
+- ✅ **Verified by User**: User explicitly confirmed functionality works
+- ✅ **Tested**: Automated tests or manual testing performed and passed
+- ⏳ **Pending Verification**: Implemented but not yet verified
+- ⚠️ **Unverified**: Implemented without verification (technical debt)
+
+**Change Types**:
+- **Created**: New file or directory added
+- **Modified**: Existing file changed
+- **Deleted**: File or directory removed
+- **Refactored**: Code restructured without changing functionality
