@@ -1,0 +1,139 @@
+/**
+ * ImagePreview Component
+ *
+ * Modal dialog for viewing full-size images with metadata
+ */
+
+import { Download, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import type { StoredImage } from "@/types/storage.types";
+import * as imageService from "@/services/image.service";
+import { format } from "date-fns";
+
+interface ImagePreviewProps {
+  image: StoredImage | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function ImagePreview({ image, open, onOpenChange }: ImagePreviewProps) {
+  if (!image) return null;
+
+  const imageUrl = imageService.restoreDataPrefix(image.data, image.mimeType);
+
+  const handleDownload = () => {
+    const filename = image.filename || "image.png";
+    imageService.downloadBase64Image(image.data, filename);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-4xl">
+        <DialogHeader>
+          <DialogTitle>{image.filename}</DialogTitle>
+        </DialogHeader>
+
+        {/* Image */}
+        <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted">
+          <img
+            src={imageUrl}
+            alt={image.filename}
+            className="h-full w-full object-contain"
+          />
+        </div>
+
+        {/* Metadata */}
+        <div className="grid gap-4 text-sm">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <div className="font-medium text-muted-foreground">Dimensions</div>
+              <div>
+                {image.dimensions.width} × {image.dimensions.height}
+              </div>
+            </div>
+            <div>
+              <div className="font-medium text-muted-foreground">File Size</div>
+              <div>{(image.size / 1024).toFixed(1)} KB</div>
+            </div>
+            <div>
+              <div className="font-medium text-muted-foreground">Type</div>
+              <div className="capitalize">{image.type}</div>
+            </div>
+            <div>
+              <div className="font-medium text-muted-foreground">Created</div>
+              <div>{format(new Date(image.timestamp), "PPp")}</div>
+            </div>
+          </div>
+
+          {/* Generation settings */}
+          {image.generationSettings && (
+            <div>
+              <div className="font-medium text-muted-foreground mb-2">
+                Generation Settings
+              </div>
+              <div className="rounded-lg bg-muted p-3 space-y-2">
+                <div>
+                  <span className="font-medium">Prompt: </span>
+                  {image.generationSettings.prompt}
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div>
+                    <span className="font-medium">Size: </span>
+                    {image.generationSettings.size}
+                  </div>
+                  <div>
+                    <span className="font-medium">Model: </span>
+                    {image.generationSettings.model}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Notes */}
+          {image.notes && (
+            <div>
+              <div className="font-medium text-muted-foreground mb-2">Notes</div>
+              <div className="rounded-lg bg-muted p-3">{image.notes}</div>
+            </div>
+          )}
+
+          {/* Tags */}
+          {image.tags && image.tags.length > 0 && (
+            <div>
+              <div className="font-medium text-muted-foreground mb-2">Tags</div>
+              <div className="flex flex-wrap gap-2">
+                {image.tags.map((tag, index) => (
+                  <span
+                    key={index}
+                    className="rounded-full bg-primary/10 px-3 py-1 text-xs"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Actions */}
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <X className="mr-2 h-4 w-4" />
+            Close
+          </Button>
+          <Button onClick={handleDownload}>
+            <Download className="mr-2 h-4 w-4" />
+            Download
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
