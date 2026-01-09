@@ -1,11 +1,11 @@
 # AI Illustration Sandbox - Implementation Checklist
 
 ## Current Status
-**Last Updated:** 2026-01-09 00:20
+**Last Updated:** 2026-01-09 00:26
 
-**Phase:** Foundation complete, ready to begin core implementation (Phase 1)
+**Phase:** Phase 1 - Core Functionality (MVP) in progress
 
-**Progress:** ~25% of Phase 1 complete
+**Progress:** ~30% of Phase 1 complete
 
 **Completed:**
 - ✅ Vite + React + TypeScript project initialized
@@ -16,17 +16,18 @@
 - ✅ Preset images setup (5 PNG images + manifest.json in public/presets/)
 - ✅ **Project automation** - `.claude/instructions.md` for auto-loading rules in new sessions
 - ✅ **Project tracking system** (PROJECT_RULES.md, CHANGELOG.md)
+- ✅ **Folder structure complete** - services, hooks, types, context directories created
+- ✅ **Type definitions complete** - openai.types.ts, storage.types.ts, app.types.ts implemented
 
 **Next Steps:**
-1. Create remaining folder structure (services, hooks, types, context)
-2. Implement type definitions (openai.types.ts, storage.types.ts, app.types.ts)
-3. Build services layer (image, OpenAI, storage)
-4. Create custom hooks and context
-5. Build UI components
+1. Build services layer (image.service.ts, openai.service.ts, storage.service.ts)
+2. Create custom hooks (useImageStorage, useReferenceImages, useImageGeneration)
+3. Implement AppContext for state management
+4. Build UI components
 
 ---
 
-## 1. Project Setup ✅ (Mostly Complete)
+## 1. Project Setup ✅ COMPLETE
 - [x] Run `npm create vite@latest . -- --template react-ts`
 - [x] Install core dependencies: `npm install openai dexie lucide-react sonner`
 - [x] Install Tailwind CSS: `npm install -D tailwindcss postcss autoprefixer`
@@ -34,14 +35,14 @@
 - [x] Initialize shadcn/ui: `npx shadcn-ui@latest init`
 - [x] Install shadcn/ui components: `npx shadcn-ui@latest add button card input textarea select dialog tabs`
 - [x] Additional dependencies installed: `dexie-react-hooks`, `react-dropzone`, `date-fns`
-- [ ] Create folder structure
+- [x] Create folder structure
   - [x] `src/components/ui/` (created by shadcn)
-  - [ ] `src/services/`
-  - [ ] `src/hooks/`
-  - [ ] `src/types/`
+  - [x] `src/services/`
+  - [x] `src/hooks/`
+  - [x] `src/types/`
   - [x] `src/lib/` (created by shadcn)
-  - [ ] `src/context/`
-  - [ ] `public/presets/`
+  - [x] `src/context/`
+  - [x] `public/presets/`
 - [x] Create `.env` file with `VITE_OPENAI_API_KEY=`
 - [x] Create `.env.example` template
 - [x] Update `.gitignore` to exclude `.env`
@@ -57,18 +58,22 @@
   - [x] preset-5.png (Reference Style 5)
 - Note: All images are PNG format, 512x512 square, and well under 4MB limit
 
-## 3. Type Definitions
-- [ ] `src/types/openai.types.ts`
-  - [ ] `ImageSize` type
-  - [ ] `EditImageParams` interface
-  - [ ] `GeneratedImage` interface
-- [ ] `src/types/storage.types.ts`
-  - [ ] `ImageType` type
-  - [ ] `StoredImage` interface
-  - [ ] `GenerationSettings` interface
-- [ ] `src/types/app.types.ts`
-  - [ ] `ValidationResult` interface
-  - [ ] `PresetManifest` interface
+## 3. Type Definitions ✅ COMPLETE
+- [x] `src/types/openai.types.ts`
+  - [x] `ImageSize` type
+  - [x] `EditImageParams` interface
+  - [x] `GeneratedImage` interface
+  - [x] `OpenAIError` interface
+- [x] `src/types/storage.types.ts`
+  - [x] `ImageType` type
+  - [x] `StoredImage` interface
+  - [x] `GenerationSettings` interface
+  - [x] `ImageDatabase` interface
+- [x] `src/types/app.types.ts`
+  - [x] `ValidationResult` interface
+  - [x] `PresetManifest` interface
+  - [x] `PresetImage` interface
+  - [x] `Toast` and `ToastType` types
 
 ## 4. Services Layer
 
