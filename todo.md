@@ -42,12 +42,15 @@
 - [x] Update `.gitignore` to exclude `.env`
 - [x] Configure Tailwind in `index.css` (add @tailwind directives)
 
-## 2. Preset Images Setup
-- [ ] Create `public/presets/manifest.json`
-- [ ] Add 3-5 demo PNG images (1024x1024, square) to `public/presets/`
-  - [ ] preset-1.png (e.g., landscape base)
-  - [ ] preset-2.png (e.g., portrait base)
-  - [ ] preset-3.png (e.g., abstract base)
+## 2. Preset Images Setup ✅ COMPLETE
+- [x] Create `public/presets/manifest.json`
+- [x] Add 5 demo PNG images (512x512, square) to `public/presets/`
+  - [x] preset-1.png (Reference Style 1)
+  - [x] preset-2.png (Reference Style 2)
+  - [x] preset-3.png (Reference Style 3)
+  - [x] preset-4.png (Reference Style 4)
+  - [x] preset-5.png (Reference Style 5)
+- Note: All images are PNG format, 512x512 square, and well under 4MB limit
 
 ## 3. Type Definitions
 - [ ] `src/types/openai.types.ts`

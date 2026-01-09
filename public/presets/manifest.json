@@ -1,0 +1,29 @@
+{
+  "images": [
+    {
+      "filename": "preset-1.png",
+      "name": "Reference Style 1",
+      "description": "First reference image for AI illustration generation"
+    },
+    {
+      "filename": "preset-2.png",
+      "name": "Reference Style 2",
+      "description": "Second reference image for AI illustration generation"
+    },
+    {
+      "filename": "preset-3.png",
+      "name": "Reference Style 3",
+      "description": "Third reference image for AI illustration generation"
+    },
+    {
+      "filename": "preset-4.png",
+      "name": "Reference Style 4",
+      "description": "Fourth reference image for AI illustration generation"
+    },
+    {
+      "filename": "preset-5.png",
+      "name": "Reference Style 5",
+      "description": "Fifth reference image for AI illustration generation"
+    }
+  ]
+}
