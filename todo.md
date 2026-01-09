@@ -1,11 +1,11 @@
 # AI Illustration Sandbox - Implementation Checklist
 
 ## Current Status
-**Last Updated:** 2026-01-09 00:30
+**Last Updated:** 2026-01-09 00:35
 
 **Phase:** Phase 1 - Core Functionality (MVP) in progress
 
-**Progress:** ~40% of Phase 1 complete
+**Progress:** ~50% of Phase 1 complete (halfway through MVP!)
 
 **Completed:**
 - ✅ Vite + React + TypeScript project initialized
@@ -19,11 +19,12 @@
 - ✅ **Folder structure complete** - services, hooks, types, context directories created
 - ✅ **Type definitions complete** - openai.types.ts, storage.types.ts, app.types.ts implemented
 - ✅ **Services layer complete** - image.service.ts, openai.service.ts, storage.service.ts implemented
+- ✅ **Custom hooks complete** - useImageStorage, useReferenceImages, useImageGeneration implemented
 
 **Next Steps:**
-1. Create custom hooks (useImageStorage, useReferenceImages, useImageGeneration)
-2. Implement AppContext for state management
-3. Build UI components
+1. Implement AppContext for global state management
+2. Build UI components (ImageCard, ImageUploader, ImagePreview)
+3. Build main components (ReferenceGallery, PromptPanel, GenerationPanel)
 
 ---
 
@@ -114,24 +115,29 @@
   - [x] `getImageCount()` - Count images by type
   - [x] `getStorageUsage()`, `checkStorageQuota()` - Storage monitoring
 
-## 5. Custom Hooks
-- [ ] `src/hooks/useImageStorage.ts`
-  - [ ] Initialize storage service
-  - [ ] Load images from IndexedDB
-  - [ ] Save/delete operations
-  - [ ] State management for loaded images
-- [ ] `src/hooks/useReferenceImages.ts`
-  - [ ] Upload reference function (with validation)
-  - [ ] Delete reference function
-  - [ ] Load presets from public folder
-  - [ ] Reference images state
-  - [ ] Selected reference state
-- [ ] `src/hooks/useImageGeneration.ts`
-  - [ ] Loading state
-  - [ ] Error handling
-  - [ ] `generateImage()` wrapper calling OpenAI service
-  - [ ] Generated images state
-  - [ ] Save generated images to storage
+## 5. Custom Hooks ✅ COMPLETE
+- [x] `src/hooks/useImageStorage.ts`
+  - [x] Initialize storage service
+  - [x] Load images from IndexedDB
+  - [x] Save/delete operations
+  - [x] State management for loaded images
+  - [x] Storage quota tracking and warnings
+  - [x] Optimistic UI updates
+- [x] `src/hooks/useReferenceImages.ts`
+  - [x] Upload reference function (with validation)
+  - [x] Delete reference function
+  - [x] Load presets from public folder
+  - [x] Reference images state
+  - [x] Selected reference state
+  - [x] Auto-load presets on first run
+- [x] `src/hooks/useImageGeneration.ts`
+  - [x] Loading state
+  - [x] Error handling
+  - [x] `generateImage()` wrapper calling OpenAI service
+  - [x] Generated images state
+  - [x] Save generated images to storage
+  - [x] Cost estimation
+  - [x] Toast notifications for progress
 
 ## 6. Context & State Management
 - [ ] `src/context/AppContext.tsx`

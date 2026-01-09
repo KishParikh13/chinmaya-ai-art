@@ -4,6 +4,41 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2026-01-09] - 00:35 - Custom Hooks Implementation Complete
+
+**Status**: ⏳ Pending Verification
+
+**Changes**:
+- Created: `src/hooks/useImageStorage.ts` - Storage operations with React state
+  - Manages loading/saving/deleting images from IndexedDB
+  - Provides filtered views (reference vs generated images)
+  - Tracks storage quota and usage warnings
+  - Optimistic UI updates for better UX
+- Created: `src/hooks/useReferenceImages.ts` - Reference image management
+  - Auto-loads preset images from public/presets/ on first run
+  - Handles custom reference image uploads with validation
+  - Manages reference image selection state
+  - Processes images to meet OpenAI requirements (PNG, square, <4MB)
+- Created: `src/hooks/useImageGeneration.ts` - AI generation workflow
+  - Integrates with OpenAI API for image generation
+  - Validates inputs (API key, prompt, reference image)
+  - Saves generated images to storage automatically
+  - Provides cost estimation and loading states
+  - Shows toast notifications for progress and errors
+- Modified: `todo.md` - Marked Section 5 (Custom Hooks) as complete
+- Modified: `plan.md` - Updated implementation status with hooks completion
+
+**Notes**:
+- All three custom hooks now implemented with full TypeScript support
+- Hooks provide complete state management for core app features
+- useReferenceImages auto-loads presets on first app launch
+- useImageGeneration includes comprehensive error handling and user feedback
+- Section 5 of implementation checklist is now complete
+- Ready to begin Section 6: AppContext for global state management
+- Progress: ~50% of Phase 1 complete (halfway through MVP!)
+
+---
+
 ## [2026-01-09] - 00:30 - Services Layer Implementation Complete
 
 **Status**: ⏳ Pending Verification
