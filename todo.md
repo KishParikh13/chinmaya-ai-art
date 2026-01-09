@@ -1,0 +1,361 @@
+# AI Illustration Sandbox - Implementation Checklist
+
+## 1. Project Setup
+- [ ] Run `npm create vite@latest . -- --template react-ts`
+- [ ] Install core dependencies: `npm install openai dexie lucide-react sonner`
+- [ ] Install Tailwind CSS: `npm install -D tailwindcss postcss autoprefixer`
+- [ ] Run `npx tailwindcss init -p` to create config files
+- [ ] Initialize shadcn/ui: `npx shadcn-ui@latest init`
+- [ ] Install shadcn/ui components: `npx shadcn-ui@latest add button card input textarea select dialog tabs`
+- [ ] Create folder structure
+  - [ ] `src/components/ui/` (created by shadcn)
+  - [ ] `src/services/`
+  - [ ] `src/hooks/`
+  - [ ] `src/types/`
+  - [ ] `src/lib/` (created by shadcn)
+  - [ ] `src/context/`
+  - [ ] `public/presets/`
+- [ ] Create `.env` file with `VITE_OPENAI_API_KEY=`
+- [ ] Create `.env.example` template
+- [ ] Update `.gitignore` to exclude `.env`
+- [ ] Configure Tailwind in `index.css` (add @tailwind directives)
+
+## 2. Preset Images Setup
+- [ ] Create `public/presets/manifest.json`
+- [ ] Add 3-5 demo PNG images (1024x1024, square) to `public/presets/`
+  - [ ] preset-1.png (e.g., landscape base)
+  - [ ] preset-2.png (e.g., portrait base)
+  - [ ] preset-3.png (e.g., abstract base)
+
+## 3. Type Definitions
+- [ ] `src/types/openai.types.ts`
+  - [ ] `ImageSize` type
+  - [ ] `EditImageParams` interface
+  - [ ] `GeneratedImage` interface
+- [ ] `src/types/storage.types.ts`
+  - [ ] `ImageType` type
+  - [ ] `StoredImage` interface
+  - [ ] `GenerationSettings` interface
+- [ ] `src/types/app.types.ts`
+  - [ ] `ValidationResult` interface
+  - [ ] `PresetManifest` interface
+
+## 4. Services Layer
+
+### 4.1 Image Service
+- [ ] `src/services/image.service.ts`
+  - [ ] `toBase64()` - Convert File/Blob to base64
+  - [ ] `base64ToFile()` - Convert base64 to File
+  - [ ] `validateImage()` - Validate PNG, square, <4MB
+  - [ ] `ensureSquare()` - Crop/resize to square using canvas
+  - [ ] `createThumbnail()` - Generate thumbnail
+  - [ ] `downloadBlob()` - Trigger browser download
+  - [ ] `stripDataPrefix()` - Remove data URL prefix for storage
+  - [ ] `restoreDataPrefix()` - Add data URL prefix for display
+
+### 4.2 OpenAI Service
+- [ ] `src/services/openai.service.ts`
+  - [ ] Initialize OpenAI client with `dangerouslyAllowBrowser: true`
+  - [ ] `editImage()` function using `openai.images.edit()`
+    - [ ] Use `gpt-image-1.5` model
+    - [ ] Set `response_format: 'b64_json'`
+    - [ ] Accept image, prompt, mask, n, size parameters
+    - [ ] Return array of GeneratedImage
+  - [ ] `validateApiKey()` function
+  - [ ] Error mapping function (401, 429, 400, 500, etc.)
+
+### 4.3 Storage Service
+- [ ] `src/services/storage.service.ts`
+  - [ ] Create Dexie database class extending Dexie
+  - [ ] Define `images` table with schema
+  - [ ] Add indexes: id, type, timestamp
+  - [ ] `saveImage()` function
+  - [ ] `getImages()` function with optional type filter
+  - [ ] `deleteImage()` function
+  - [ ] `getImageById()` function
+  - [ ] `clearAll()` function with optional type filter
+
+## 5. Custom Hooks
+- [ ] `src/hooks/useImageStorage.ts`
+  - [ ] Initialize storage service
+  - [ ] Load images from IndexedDB
+  - [ ] Save/delete operations
+  - [ ] State management for loaded images
+- [ ] `src/hooks/useReferenceImages.ts`
+  - [ ] Upload reference function (with validation)
+  - [ ] Delete reference function
+  - [ ] Load presets from public folder
+  - [ ] Reference images state
+  - [ ] Selected reference state
+- [ ] `src/hooks/useImageGeneration.ts`
+  - [ ] Loading state
+  - [ ] Error handling
+  - [ ] `generateImage()` wrapper calling OpenAI service
+  - [ ] Generated images state
+  - [ ] Save generated images to storage
+
+## 6. Context & State Management
+- [ ] `src/context/AppContext.tsx`
+  - [ ] Define AppState interface
+  - [ ] Define AppActions interface
+  - [ ] Create AppContext
+  - [ ] Create AppProvider component
+    - [ ] Use useReferenceImages hook
+    - [ ] Use useImageGeneration hook
+    - [ ] Use useImageStorage hook
+    - [ ] Combine state and actions
+    - [ ] Load presets on mount
+  - [ ] Create useApp custom hook for consuming context
+
+## 7. UI Components
+
+### 7.1 Utility Components
+- [ ] `src/components/ImageCard.tsx`
+  - [ ] Display image thumbnail
+  - [ ] Show metadata on hover
+  - [ ] Selection state (border/checkmark)
+  - [ ] Delete button
+  - [ ] Click handler
+- [ ] `src/components/ImageUploader.tsx`
+  - [ ] File input with accept="image/*"
+  - [ ] Drag and drop support
+  - [ ] Multiple file selection
+  - [ ] Upload button
+  - [ ] Loading state during upload
+- [ ] `src/components/ImagePreview.tsx`
+  - [ ] Modal/dialog for full-size image view
+  - [ ] Display image metadata
+  - [ ] Close button
+  - [ ] Download button
+
+### 7.2 Main Components
+- [ ] `src/components/ReferenceGallery.tsx`
+  - [ ] Card container
+  - [ ] Title: "Reference Images"
+  - [ ] ImageUploader component
+  - [ ] Grid layout for reference images
+  - [ ] Map over referenceImages and render ImageCard
+  - [ ] Handle selection (highlight selected)
+  - [ ] Handle delete
+  - [ ] Empty state message
+- [ ] `src/components/PromptPanel.tsx`
+  - [ ] Card container
+  - [ ] Title: "Generation Settings"
+  - [ ] Textarea for prompt input
+  - [ ] Character count (optional)
+  - [ ] Size selector (Select component)
+    - [ ] Options: 256x256, 512x512, 1024x1024
+  - [ ] Count input (number, 1-10)
+  - [ ] Generate button
+    - [ ] Disabled when no selected reference or empty prompt
+    - [ ] Show loading spinner when generating
+  - [ ] Call generateImage action on submit
+- [ ] `src/components/GenerationPanel.tsx`
+  - [ ] Card container
+  - [ ] Title: "Generated Images"
+  - [ ] Count display
+  - [ ] Grid layout for generated images
+  - [ ] Map over generatedImages
+  - [ ] Show image with download button overlay
+  - [ ] Click to open ImagePreview
+  - [ ] Empty state message with icon
+- [ ] `src/components/DownloadButton.tsx` (optional, can be inline)
+  - [ ] Button with download icon
+  - [ ] Click handler to download image
+  - [ ] Generate descriptive filename
+
+## 8. Main App Integration
+- [ ] `src/App.tsx`
+  - [ ] Import AppProvider
+  - [ ] Create layout structure
+    - [ ] Header with title
+    - [ ] Main content area
+    - [ ] Grid layout: 2 columns (lg:grid-cols-2)
+    - [ ] Left panel: PromptPanel + ReferenceGallery
+    - [ ] Right panel: GenerationPanel
+  - [ ] Add Toaster component from Sonner
+  - [ ] Security warning banner (optional)
+- [ ] `src/main.tsx`
+  - [ ] Verify StrictMode wrapper
+  - [ ] Render App component
+- [ ] `src/index.css`
+  - [ ] Add Tailwind directives
+    - [ ] @tailwind base;
+    - [ ] @tailwind components;
+    - [ ] @tailwind utilities;
+  - [ ] Add any global styles
+
+## 9. Styling & Polish
+- [ ] Configure Tailwind theme in `tailwind.config.js`
+  - [ ] Extend colors if needed
+  - [ ] Configure container
+- [ ] Add loading states
+  - [ ] Spinner component (use Lucide icons)
+  - [ ] Loading overlay during generation
+  - [ ] Skeleton loaders for images (optional)
+- [ ] Add empty states
+  - [ ] No references uploaded message
+  - [ ] No images generated message
+  - [ ] Use Lucide icons for visual appeal
+- [ ] Toast notifications (Sonner)
+  - [ ] Success: image uploaded, generated, downloaded
+  - [ ] Error: validation, API errors, network errors
+  - [ ] Loading: generation in progress
+- [ ] Responsive design
+  - [ ] Test on mobile viewport
+  - [ ] Stack panels vertically on small screens
+  - [ ] Adjust grid columns for different breakpoints
+- [ ] Smooth transitions
+  - [ ] Fade in/out for modals
+  - [ ] Hover effects on image cards
+  - [ ] Button states (hover, active, disabled)
+
+## 10. Error Handling & Validation
+- [ ] API key validation on app mount
+- [ ] Image validation before upload
+  - [ ] Check file size (<4MB)
+  - [ ] Auto-convert non-PNG to PNG
+  - [ ] Auto-crop non-square to square
+- [ ] Prompt validation before generation
+  - [ ] Non-empty check
+  - [ ] Character limit (optional)
+- [ ] OpenAI API error handling
+  - [ ] 401: Invalid API key
+  - [ ] 429: Rate limit exceeded
+  - [ ] 400: Invalid image format
+  - [ ] 500: Server error
+  - [ ] Network errors
+- [ ] Toast notifications for all errors
+- [ ] Retry logic for transient errors (optional)
+
+## 11. Storage & Performance
+- [ ] Monitor IndexedDB storage usage
+  - [ ] Show warning at 80% capacity
+  - [ ] Provide clear storage option
+- [ ] Optimize image storage
+  - [ ] Strip data URL prefix
+  - [ ] Store thumbnails separately
+- [ ] Lazy load images (optional)
+  - [ ] Use Intersection Observer
+  - [ ] Load full image on viewport enter
+- [ ] Debounce prompt input (optional)
+  - [ ] Auto-save to localStorage
+
+## 12. Testing & Verification
+
+### 12.1 Upload Flow
+- [ ] Upload valid PNG image
+- [ ] Upload JPEG image (should auto-convert)
+- [ ] Upload non-square image (should auto-crop)
+- [ ] Upload oversized image (>4MB, should show error)
+- [ ] Upload multiple images at once
+- [ ] Delete reference image
+- [ ] Presets load on app mount
+
+### 12.2 Generation Flow
+- [ ] Generate without selecting reference (should error)
+- [ ] Generate with empty prompt (should error)
+- [ ] Generate with valid reference + prompt
+- [ ] Generate multiple images (n=5)
+- [ ] Test different size settings
+- [ ] Verify loading state during generation
+- [ ] Verify success toast after generation
+
+### 12.3 Display & Storage
+- [ ] Generated images appear in gallery
+- [ ] Images persist after page refresh
+- [ ] Thumbnails load properly
+- [ ] Full-size preview works
+- [ ] Image metadata displays correctly
+
+### 12.4 Download Flow
+- [ ] Download single generated image
+- [ ] Verify filename is descriptive
+- [ ] Verify image quality is preserved
+- [ ] Verify PNG format
+
+### 12.5 Error Scenarios
+- [ ] Test with invalid API key
+- [ ] Test with missing API key
+- [ ] Simulate rate limit error (429)
+- [ ] Simulate network offline
+- [ ] Test content policy violation (if possible)
+- [ ] Verify error toasts display properly
+- [ ] Verify retry options for retryable errors
+
+### 12.6 Responsive Design
+- [ ] Test on desktop (1920x1080)
+- [ ] Test on tablet (768px)
+- [ ] Test on mobile (375px)
+- [ ] Verify panels stack on small screens
+- [ ] Verify all buttons are tappable
+- [ ] Verify images scale properly
+
+### 12.7 Storage Limits
+- [ ] Generate many images to test storage
+- [ ] Verify storage warning appears at 80%
+- [ ] Test clear storage functionality
+- [ ] Verify storage estimate calculation
+
+## 13. Documentation
+- [ ] Update README.md
+  - [ ] Project description
+  - [ ] Setup instructions
+  - [ ] Prerequisites (Node.js, OpenAI API key)
+  - [ ] Installation steps
+  - [ ] Environment variable setup
+  - [ ] How to run dev server
+  - [ ] How to build for production
+- [ ] API key setup guide
+  - [ ] Link to OpenAI dashboard
+  - [ ] How to create API key
+  - [ ] How to set spending limits
+- [ ] Security warnings
+  - [ ] Frontend API key exposure
+  - [ ] Only for personal use
+  - [ ] Set spending limits
+- [ ] Usage examples
+  - [ ] How to upload reference
+  - [ ] How to generate images
+  - [ ] How to download images
+- [ ] Troubleshooting section
+  - [ ] Common errors and solutions
+  - [ ] API key issues
+  - [ ] Storage issues
+
+## 14. Optional Enhancements (Future)
+- [ ] Mask editor for targeted edits
+- [ ] Batch generation queue
+- [ ] Prompt templates library
+- [ ] Cost tracking dashboard
+- [ ] Dark mode toggle
+- [ ] Export all images as ZIP
+- [ ] Image editing tools (crop, rotate, filters)
+- [ ] Multi-reference compositing
+- [ ] Backend proxy to hide API key
+- [ ] User authentication
+- [ ] Cloud storage integration
+
+## Implementation Priority
+
+### Phase 1: Core Functionality (MVP)
+1. Project setup (section 1)
+2. Type definitions (section 3)
+3. Services layer (section 4)
+4. Custom hooks (section 5)
+5. Context setup (section 6)
+
+### Phase 2: UI Development
+6. Basic UI components (section 7.1)
+7. Main components (section 7.2)
+8. App integration (section 8)
+
+### Phase 3: Polish & Testing
+9. Styling & polish (section 9)
+10. Error handling (section 10)
+11. Storage optimization (section 11)
+12. Testing (section 12)
+13. Documentation (section 13)
+
+### Phase 4: Future Enhancements
+14. Optional features (section 14)
