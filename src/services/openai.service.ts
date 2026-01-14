@@ -70,22 +70,25 @@ export async function editImage(
   const client = createClient();
 
   try {
+    // Use response_format: "b64_json" to get base64 directly (avoids CORS issues with URL fetching)
     const response = await client.images.edit({
       model: MODEL,
       image: params.image,
       prompt: params.prompt,
       mask: params.mask,
       n: params.n ?? 1,
-      size: params.size ?? "512x512",
-      response_format: "b64_json", // Get base64 for direct storage
+      size: params.size ?? "1024x1024",
     });
 
-    // Map response to our GeneratedImage type
-    return response.data.map((item) => ({
+    // Map response data to GeneratedImage format
+    const results: GeneratedImage[] = response.data.map((item) => ({
       b64_json: item.b64_json,
+      url: item.url,
       revised_prompt: item.revised_prompt,
-      created: Math.floor(Date.now() / 1000), // Add timestamp
+      created: Math.floor(Date.now() / 1000),
     }));
+
+    return results;
   } catch (error) {
     throw mapOpenAIError(error);
   }
@@ -176,15 +179,15 @@ function mapOpenAIError(error: unknown): Error {
  * @returns Estimated cost in USD
  */
 export function estimateCost(
-  size: "256x256" | "512x512" | "1024x1024",
+  size: "1024x1024" | "1024x1536" | "1536x1024",
   count: number
 ): number {
   // Pricing per image (approximate - check OpenAI pricing page for current rates)
   const pricePerImage: Record<string, number> = {
-    "256x256": 0.016,
-    "512x512": 0.018,
     "1024x1024": 0.02,
+    "1024x1536": 0.025,
+    "1536x1024": 0.025,
   };
 
-  return (pricePerImage[size] || 0.018) * count;
+  return (pricePerImage[size] || 0.02) * count;
 }

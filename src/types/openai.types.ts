@@ -6,8 +6,9 @@
 
 /**
  * Supported image sizes for OpenAI Image Edit endpoint
+ * Note: images.edit only supports these specific sizes
  */
-export type ImageSize = "256x256" | "512x512" | "1024x1024";
+export type ImageSize = "1024x1024" | "1024x1536" | "1536x1024";
 
 /**
  * Parameters for OpenAI Image Edit API call
@@ -27,9 +28,6 @@ export interface EditImageParams {
 
   /** Size of generated image */
   size?: ImageSize;
-
-  /** Response format - we use b64_json for direct storage */
-  response_format?: "url" | "b64_json";
 }
 
 /**

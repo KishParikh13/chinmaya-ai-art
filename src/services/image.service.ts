@@ -294,3 +294,117 @@ export function generateFilename(prompt: string, timestamp?: number): string {
 
   return `${dateStr}_${timeStr}_${slug}.png`;
 }
+
+/**
+ * Create a composite grid image from multiple source images
+ * Used to combine multiple reference images into one for the OpenAI API
+ *
+ * @param images - Array of base64 strings (with or without data prefix)
+ * @returns Promise<File> - The composite image as a square 1024x1024 PNG File
+ */
+export async function createCompositeImage(images: string[]): Promise<File> {
+  if (images.length === 0) {
+    throw new Error("No images provided for composite");
+  }
+
+  // Grid layout: 3 columns x 2 rows for 5 images + 1 blank
+  const cols = 3;
+  const rows = 2;
+  const cellSize = 341; // ~1024/3, will resize final to 1024x1024
+
+  const canvasWidth = cols * cellSize;
+  const canvasHeight = rows * cellSize;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = canvasWidth;
+  canvas.height = canvasHeight;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Failed to get canvas context");
+  }
+
+  // Fill background with neutral color
+  ctx.fillStyle = "#f5f5f5";
+  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+  // Load and draw each image in grid
+  for (let i = 0; i < images.length && i < cols * rows; i++) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = col * cellSize;
+    const y = row * cellSize;
+
+    try {
+      const img = await loadImageFromBase64(images[i]);
+      drawImageCentered(ctx, img, x, y, cellSize, cellSize);
+    } catch (err) {
+      console.error(`Failed to load image ${i} for composite:`, err);
+    }
+  }
+
+  // Resize to square 1024x1024 for OpenAI API
+  const finalCanvas = document.createElement("canvas");
+  finalCanvas.width = 1024;
+  finalCanvas.height = 1024;
+
+  const finalCtx = finalCanvas.getContext("2d");
+  if (!finalCtx) {
+    throw new Error("Failed to get final canvas context");
+  }
+
+  // Draw the 3x2 grid stretched to square
+  finalCtx.drawImage(canvas, 0, 0, 1024, 1024);
+
+  // Convert to PNG File
+  const blob = await canvasToBlob(finalCanvas);
+  return new File([blob], "composite-reference.png", { type: "image/png" });
+}
+
+/**
+ * Load an HTMLImageElement from a base64 string
+ */
+function loadImageFromBase64(base64: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+
+    // Ensure data prefix is present
+    const src = base64.startsWith("data:") ? base64 : restoreDataPrefix(base64);
+
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Failed to load image from base64"));
+    img.src = src;
+  });
+}
+
+/**
+ * Draw an image centered and cropped to fit a cell
+ */
+function drawImageCentered(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  width: number,
+  height: number
+): void {
+  const imgAspect = img.width / img.height;
+  const cellAspect = width / height;
+
+  let sx = 0,
+    sy = 0,
+    sw = img.width,
+    sh = img.height;
+
+  if (imgAspect > cellAspect) {
+    // Image is wider - crop sides
+    sw = img.height * cellAspect;
+    sx = (img.width - sw) / 2;
+  } else {
+    // Image is taller - crop top/bottom
+    sh = img.width / cellAspect;
+    sy = (img.height - sh) / 2;
+  }
+
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, width, height);
+}

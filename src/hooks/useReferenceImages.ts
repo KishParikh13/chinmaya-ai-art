@@ -4,10 +4,11 @@
  * Manages reference images: presets, uploads, and selection
  */
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import type { StoredImage } from "@/types/storage.types";
 import type { PresetManifest } from "@/types/app.types";
 import * as imageService from "@/services/image.service";
+import * as storageService from "@/services/storage.service";
 import { toast } from "sonner";
 
 interface UseReferenceImagesReturn {
@@ -17,11 +18,17 @@ interface UseReferenceImagesReturn {
   /** Currently selected reference image */
   selectedReference: StoredImage | null;
 
+  /** Composite image combining all presets (for auto-style generation) */
+  compositeImage: StoredImage | null;
+
   /** Loading state */
   loading: boolean;
 
   /** Upload progress state */
   uploading: boolean;
+
+  /** Composite image creation in progress */
+  compositeLoading: boolean;
 
   /** Load preset images from public folder */
   loadPresets: () => Promise<void>;
@@ -47,8 +54,12 @@ export function useReferenceImages(
   const [selectedReference, setSelectedReference] = useState<StoredImage | null>(
     null
   );
+  const [compositeImage, setCompositeImage] = useState<StoredImage | null>(null);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [compositeLoading, setCompositeLoading] = useState(false);
+  const loadingPresetsRef = useRef(false);
+  const compositeCreatedRef = useRef(false);
 
   // Filter reference images from storage
   const referenceImages = storageImages.filter((img) => img.type === "reference");
@@ -57,7 +68,13 @@ export function useReferenceImages(
    * Load preset images from public/presets/ folder
    */
   const loadPresets = useCallback(async () => {
+    // Prevent concurrent loads
+    if (loadingPresetsRef.current) {
+      return;
+    }
+
     try {
+      loadingPresetsRef.current = true;
       setLoading(true);
 
       // Fetch manifest
@@ -68,10 +85,14 @@ export function useReferenceImages(
 
       const manifest: PresetManifest = await response.json();
 
+      // Query database directly to get current reference images
+      // This ensures we have the latest data and prevents duplicates
+      const existingReferenceImages = await storageService.getImages("reference");
+
       // Load each preset image
       for (const preset of manifest.images) {
-        // Check if preset already exists in storage
-        const existingPreset = referenceImages.find(
+        // Check if preset already exists in storage by querying the database
+        const existingPreset = existingReferenceImages.find(
           (img) => img.filename === preset.filename
         );
 
@@ -131,8 +152,9 @@ export function useReferenceImages(
       toast.error("Failed to load preset images");
     } finally {
       setLoading(false);
+      loadingPresetsRef.current = false;
     }
-  }, [referenceImages, saveImage]);
+  }, [saveImage]);
 
   /**
    * Upload custom reference images
@@ -259,16 +281,80 @@ export function useReferenceImages(
 
   // Load presets on mount (only if no reference images exist)
   useEffect(() => {
-    if (referenceImages.length === 0) {
+    // Only load if not already loading and no reference images exist
+    if (!loadingPresetsRef.current && referenceImages.length === 0 && !loading) {
       loadPresets();
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [referenceImages.length, loadPresets, loading]);
+
+  // Create composite image when all 5 presets are loaded
+  useEffect(() => {
+    const createComposite = async () => {
+      // Only create if we have 5+ presets and haven't created yet
+      const presetImages = referenceImages.filter((img) =>
+        img.filename.startsWith("preset-")
+      );
+
+      if (
+        presetImages.length < 5 ||
+        compositeCreatedRef.current ||
+        compositeLoading ||
+        compositeImage
+      ) {
+        return;
+      }
+
+      try {
+        compositeCreatedRef.current = true;
+        setCompositeLoading(true);
+
+        // Get base64 data for each preset
+        const imageData = presetImages.map((img) =>
+          imageService.restoreDataPrefix(img.data, img.mimeType)
+        );
+
+        // Create composite image
+        const compositeFile = await imageService.createCompositeImage(imageData);
+
+        // Convert to base64 for storage
+        const base64 = await imageService.toBase64(compositeFile);
+        const base64WithoutPrefix = imageService.stripDataPrefix(base64);
+
+        // Create thumbnail
+        const thumbnail = await imageService.createThumbnail(compositeFile);
+        const thumbnailWithoutPrefix = imageService.stripDataPrefix(thumbnail);
+
+        // Create StoredImage format (in memory, not saved to DB)
+        setCompositeImage({
+          id: "composite-reference",
+          type: "reference",
+          data: base64WithoutPrefix,
+          thumbnail: thumbnailWithoutPrefix,
+          filename: "composite-reference.png",
+          mimeType: "image/png",
+          size: compositeFile.size,
+          dimensions: { width: 1024, height: 1024 },
+          timestamp: Date.now(),
+          notes: "Auto-generated composite of all preset reference images",
+        });
+      } catch (err) {
+        console.error("Failed to create composite image:", err);
+        compositeCreatedRef.current = false; // Allow retry
+      } finally {
+        setCompositeLoading(false);
+      }
+    };
+
+    createComposite();
+  }, [referenceImages, compositeImage, compositeLoading]);
 
   return {
     referenceImages,
     selectedReference,
+    compositeImage,
     loading,
     uploading,
+    compositeLoading,
     loadPresets,
     uploadReferences,
     selectReference,

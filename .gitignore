@@ -2,3 +2,7 @@
 node_modules
 dist
 public/.DS_Store
+test-results
+playwright-report
+playwright-report/index.html
+test-results/.last-run.json

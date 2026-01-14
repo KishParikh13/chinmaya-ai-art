@@ -42,6 +42,9 @@ interface UseImageStorageReturn {
   /** Reload images from storage */
   reload: () => Promise<void>;
 
+  /** Remove duplicate images */
+  removeDuplicates: (type?: ImageType) => Promise<number>;
+
   /** Storage usage information */
   storageInfo: {
     usage: number;
@@ -215,6 +218,29 @@ export function useImageStorage(): UseImageStorageReturn {
     await loadImages();
   }, [loadImages]);
 
+  /**
+   * Remove duplicate images
+   */
+  const removeDuplicates = useCallback(
+    async (type?: ImageType): Promise<number> => {
+      try {
+        setError(null);
+        const removedCount = await storageService.removeDuplicates(type);
+        
+        // Reload images to update state
+        await loadImages();
+        
+        return removedCount;
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to remove duplicates";
+        setError(errorMessage);
+        throw err;
+      }
+    },
+    [loadImages]
+  );
+
   // Load images on mount
   useEffect(() => {
     loadImages();
@@ -232,6 +258,7 @@ export function useImageStorage(): UseImageStorageReturn {
     clearAll,
     getCount,
     reload,
+    removeDuplicates,
     storageInfo,
   };
 }

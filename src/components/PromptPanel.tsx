@@ -24,7 +24,8 @@ import { toast } from "sonner";
 
 export function PromptPanel() {
   const {
-    selectedReference,
+    compositeImage,
+    compositeLoading,
     generating,
     generateImages,
     estimateCost,
@@ -32,15 +33,16 @@ export function PromptPanel() {
   } = useApp();
 
   const [prompt, setPrompt] = useState("");
-  const [size, setSize] = useState<ImageSize>("512x512");
+  const [size, setSize] = useState<ImageSize>("1024x1024");
   const [count, setCount] = useState(1);
 
   const cost = estimateCost(size, count);
-  const canGenerate = selectedReference && prompt.trim().length > 0 && !generating;
+  // Use composite image automatically - no manual selection needed
+  const canGenerate = compositeImage && prompt.trim().length > 0 && !generating && !compositeLoading;
 
   const handleGenerate = async () => {
-    if (!selectedReference) {
-      toast.error("Please select a reference image first");
+    if (!compositeImage) {
+      toast.error("Style reference not ready. Please wait for presets to load.");
       return;
     }
 
@@ -59,8 +61,9 @@ export function PromptPanel() {
     }
 
     try {
+      // Use composite image automatically
       await generateImages({
-        referenceImage: selectedReference,
+        referenceImage: compositeImage,
         prompt: prompt.trim(),
         size,
         count,
@@ -111,9 +114,9 @@ export function PromptPanel() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="256x256">256 × 256</SelectItem>
-              <SelectItem value="512x512">512 × 512 (Recommended)</SelectItem>
-              <SelectItem value="1024x1024">1024 × 1024</SelectItem>
+              <SelectItem value="1024x1024">1024 × 1024 (Square)</SelectItem>
+              <SelectItem value="1024x1536">1024 × 1536 (Portrait)</SelectItem>
+              <SelectItem value="1536x1024">1536 × 1024 (Landscape)</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -163,12 +166,17 @@ export function PromptPanel() {
         </Button>
 
         {/* Validation messages */}
-        {!selectedReference && (
-          <p className="text-xs text-destructive text-center">
-            ⚠️ Please select a reference image
+        {compositeLoading && (
+          <p className="text-xs text-muted-foreground text-center">
+            Creating style reference from presets...
           </p>
         )}
-        {selectedReference && !prompt.trim() && (
+        {!compositeImage && !compositeLoading && (
+          <p className="text-xs text-destructive text-center">
+            ⚠️ Style reference not available. Presets may still be loading.
+          </p>
+        )}
+        {compositeImage && !prompt.trim() && (
           <p className="text-xs text-destructive text-center">
             ⚠️ Please enter a prompt
           </p>

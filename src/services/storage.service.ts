@@ -249,6 +249,61 @@ export async function checkStorageQuota(): Promise<{
 }
 
 /**
+ * Remove duplicate images based on filename and type
+ * Keeps the oldest version of each duplicate
+ *
+ * @param type - Optional filter by image type (if not provided, deduplicates all)
+ * @returns Number of duplicates removed
+ */
+export async function removeDuplicates(type?: ImageType): Promise<number> {
+  try {
+    let images: StoredImage[];
+    
+    if (type) {
+      images = await db.images.where("type").equals(type).toArray();
+    } else {
+      images = await db.images.toArray();
+    }
+
+    // Group images by filename and type
+    const imageMap = new Map<string, StoredImage[]>();
+    
+    for (const image of images) {
+      const key = `${image.type}:${image.filename}`;
+      if (!imageMap.has(key)) {
+        imageMap.set(key, []);
+      }
+      imageMap.get(key)!.push(image);
+    }
+
+    // Find duplicates and keep the oldest (lowest timestamp)
+    const duplicatesToDelete: string[] = [];
+    
+    for (const [key, group] of imageMap.entries()) {
+      if (group.length > 1) {
+        // Sort by timestamp (oldest first)
+        group.sort((a, b) => a.timestamp - b.timestamp);
+        
+        // Keep the first (oldest), delete the rest
+        const toDelete = group.slice(1);
+        duplicatesToDelete.push(...toDelete.map(img => img.id!));
+      }
+    }
+
+    if (duplicatesToDelete.length > 0) {
+      await db.images.bulkDelete(duplicatesToDelete);
+    }
+
+    return duplicatesToDelete.length;
+  } catch (error) {
+    console.error("Failed to remove duplicates:", error);
+    throw new Error(
+      error instanceof Error ? error.message : "Failed to remove duplicates from storage"
+    );
+  }
+}
+
+/**
  * Export database instance for advanced usage
  */
 export { db };

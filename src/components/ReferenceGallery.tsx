@@ -1,79 +1,109 @@
 /**
  * ReferenceGallery Component
  *
- * Displays and manages reference images
+ * Displays style reference images (display-only, no selection needed)
+ * All presets are automatically combined into a composite for generation
  */
 
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, Layers } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ImageCard } from "./ImageCard";
-import { ImageUploader } from "./ImageUploader";
 import { useApp } from "@/context/AppContext";
+import * as imageService from "@/services/image.service";
 
 export function ReferenceGallery() {
   const {
     referenceImages,
-    selectedReference,
-    referencesUploading,
-    uploadReferences,
-    selectReference,
-    deleteReference,
+    compositeImage,
+    compositeLoading,
   } = useApp();
+
+  // Filter to show only preset images
+  const presetImages = referenceImages.filter((img) =>
+    img.filename.startsWith("preset-")
+  );
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <ImageIcon className="h-5 w-5" />
-          Reference Images
+          Style Reference
           <span className="ml-auto text-sm font-normal text-muted-foreground">
-            {referenceImages.length} images
+            {presetImages.length} preset images
           </span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Uploader */}
-        <ImageUploader
-          onUpload={uploadReferences}
-          uploading={referencesUploading}
-        />
-
-        {/* Gallery */}
-        {referenceImages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted mb-4">
-              <ImageIcon className="h-8 w-8 text-muted-foreground" />
+        {/* Composite Preview */}
+        {compositeImage && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Layers className="h-4 w-4" />
+              <span>Combined style reference (used for all generations)</span>
             </div>
-            <p className="text-sm font-medium text-muted-foreground">
-              No reference images yet
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Upload images or wait for presets to load
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-            {referenceImages.map((image) => (
-              <ImageCard
-                key={image.id}
-                image={image}
-                selected={selectedReference?.id === image.id}
-                onClick={() => selectReference(image)}
-                onDelete={() => deleteReference(image.id!)}
+            <div className="aspect-square rounded-lg overflow-hidden border bg-muted">
+              <img
+                src={imageService.restoreDataPrefix(
+                  compositeImage.thumbnail || compositeImage.data,
+                  compositeImage.mimeType
+                )}
+                alt="Combined style reference"
+                className="w-full h-full object-cover"
               />
-            ))}
-          </div>
-        )}
-
-        {/* Selection info */}
-        {selectedReference && (
-          <div className="rounded-lg bg-primary/10 p-3 text-sm">
-            <div className="font-medium">Selected Reference</div>
-            <div className="text-muted-foreground">
-              {selectedReference.filename}
             </div>
           </div>
         )}
+
+        {compositeLoading && (
+          <div className="flex items-center justify-center py-4">
+            <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            <span className="text-sm text-muted-foreground">
+              Creating style reference...
+            </span>
+          </div>
+        )}
+
+        {/* Individual Preset Gallery */}
+        <div className="space-y-2">
+          <div className="text-sm text-muted-foreground">
+            Individual preset images
+          </div>
+          {presetImages.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted mb-3">
+                <ImageIcon className="h-6 w-6 text-muted-foreground" />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Loading preset images...
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-5 gap-2">
+              {presetImages.map((image) => (
+                <div
+                  key={image.id}
+                  className="aspect-square rounded-md overflow-hidden border"
+                >
+                  <img
+                    src={imageService.restoreDataPrefix(
+                      image.thumbnail || image.data,
+                      image.mimeType
+                    )}
+                    alt={image.filename}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Info text */}
+        <p className="text-xs text-muted-foreground">
+          All preset images are automatically combined into a single style
+          reference for consistent art generation. Just enter a prompt and
+          generate!
+        </p>
       </CardContent>
     </Card>
   );

@@ -4,7 +4,7 @@
  * AI Illustration Sandbox using OpenAI GPT Image 1.5
  */
 
-import { Palette, AlertCircle } from "lucide-react";
+import { Palette } from "lucide-react";
 import { AppProvider } from "@/context/AppContext";
 import { ReferenceGallery } from "@/components/ReferenceGallery";
 import { PromptPanel } from "@/components/PromptPanel";
@@ -25,18 +25,6 @@ function AppContent() {
           </div>
         </div>
       </header>
-
-      {/* Security Warning Banner */}
-      <div className="border-b bg-yellow-50 dark:bg-yellow-950/20">
-        <div className="container mx-auto px-4 py-2">
-          <div className="flex items-center gap-2 text-sm text-yellow-800 dark:text-yellow-200">
-            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-            <p>
-              <strong>Security Notice:</strong> API keys are stored in the browser. For personal use only. Set spending limits on your OpenAI account.
-            </p>
-          </div>
-        </div>
-      </div>
 
       {/* Main Content */}
       <main className="container mx-auto p-4 pb-8">
