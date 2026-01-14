@@ -18,7 +18,7 @@ interface ImagePosition {
 }
 
 export function ImageCanvas() {
-  const { generatedImages, generating } = useApp();
+  const { generatedImages, generating, currentPrompt } = useApp();
   const [selectedImage, setSelectedImage] = useState<StoredImage | null>(null);
 
   // Canvas transform state
@@ -124,12 +124,46 @@ export function ImageCanvas() {
   }, []);
 
   // Zoom controls
-  const handleZoomIn = () => setZoom((z) => Math.min(z * 1.2, 4));
-  const handleZoomOut = () => setZoom((z) => Math.max(z * 0.8, 0.25));
-  const handleResetView = () => {
+  const handleZoomIn = useCallback(() => setZoom((z) => Math.min(z * 1.2, 4)), []);
+  const handleZoomOut = useCallback(() => setZoom((z) => Math.max(z * 0.8, 0.25)), []);
+  const handleResetView = useCallback(() => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
-  };
+  }, []);
+
+  // Keyboard shortcuts for zoom (Cmd+/Cmd-/Cmd+0)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Check for Cmd (Mac) or Ctrl (Windows/Linux) modifier
+      if (e.metaKey || e.ctrlKey) {
+        if (e.key === '=' || e.key === '+') {
+          e.preventDefault();
+          handleZoomIn();
+        } else if (e.key === '-') {
+          e.preventDefault();
+          handleZoomOut();
+        } else if (e.key === '0') {
+          e.preventDefault();
+          handleResetView();
+        }
+      }
+    };
+
+    // Also prevent default on wheel events with ctrl (pinch-to-zoom)
+    const handleWheelGlobal = (e: WheelEvent) => {
+      if (e.ctrlKey) {
+        e.preventDefault();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('wheel', handleWheelGlobal, { passive: false });
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('wheel', handleWheelGlobal);
+    };
+  }, [handleZoomIn, handleZoomOut, handleResetView]);
 
   // Calculate image size based on count
   const getImageSize = (total: number) => {
@@ -216,20 +250,14 @@ export function ImageCanvas() {
                     transform: "translate(-50%, -50%)",
                   }}
                 >
-                  <div className="w-full h-full rounded-lg overflow-hidden shadow-xl border-4 border-white border-dashed bg-gray-300/50 flex flex-col items-center justify-center">
-                    {/* Ghost shimmer effect */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer" />
+                  <div className="w-full h-full rounded-lg overflow-hidden shadow-xl border-4 border-white border-dashed bg-gray-300/50 flex flex-col items-center justify-center p-4">
+                    {/* Loading spinner */}
+                    <div className="w-8 h-8 border-4 border-gray-400 border-t-white rounded-full animate-spin mb-3" />
 
-                    {/* Loading icon */}
-                    <div className="relative z-10 flex flex-col items-center gap-3 px-4">
-                      <div className="w-10 h-10 border-4 border-gray-400 border-t-white rounded-full animate-spin" />
-                      <span className="text-gray-600 text-sm font-medium">Generating...</span>
-
-                      {/* Progress bar */}
-                      <div className="w-full h-2 bg-gray-400/50 rounded-full overflow-hidden">
-                        <div className="h-full bg-white rounded-full animate-progress" />
-                      </div>
-                    </div>
+                    {/* Prompt text */}
+                    <p className="text-gray-600 text-xs text-center line-clamp-4 overflow-hidden">
+                      {currentPrompt || "Generating..."}
+                    </p>
                   </div>
                 </div>
               )}

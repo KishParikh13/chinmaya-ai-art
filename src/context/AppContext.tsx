@@ -44,6 +44,7 @@ interface AppContextValue {
   // Image generation
   generating: boolean;
   generationError: string | null;
+  currentPrompt: string | null;
   generateImages: (params: {
     referenceImage: StoredImage;
     prompt: string;
@@ -152,6 +153,7 @@ export function AppProvider({ children }: AppProviderProps) {
     // Image generation
     generating: generation.generating,
     generationError: generation.error,
+    currentPrompt: generation.lastSettings?.prompt || null,
     generateImages: generation.generateImages,
     validateApiKey: generation.validateApiKey,
     estimateCost: generation.estimateCost,
