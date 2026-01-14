@@ -279,7 +279,7 @@ export async function removeDuplicates(type?: ImageType): Promise<number> {
     // Find duplicates and keep the oldest (lowest timestamp)
     const duplicatesToDelete: string[] = [];
     
-    for (const [key, group] of imageMap.entries()) {
+    for (const [_key, group] of imageMap.entries()) {
       if (group.length > 1) {
         // Sort by timestamp (oldest first)
         group.sort((a, b) => a.timestamp - b.timestamp);

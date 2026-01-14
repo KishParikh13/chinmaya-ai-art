@@ -98,17 +98,17 @@ export async function validateImage(file: File): Promise<ValidationResult> {
   // Load image to check dimensions
   try {
     const dimensions = await getImageDimensions(file);
-    result.details.dimensions = dimensions;
-    result.details.isSquare = dimensions.width === dimensions.height;
+    result.details!.dimensions = dimensions;
+    result.details!.isSquare = dimensions.width === dimensions.height;
 
-    if (!result.details.isSquare) {
+    if (!result.details!.isSquare) {
       result.warnings?.push("Image is not square and will be cropped");
     }
 
     // Check if conversion to PNG is needed
     if (file.type !== "image/png") {
       result.warnings?.push(`Image will be converted from ${file.type} to PNG`);
-      result.details.converted = true;
+      result.details!.converted = true;
     }
   } catch (error) {
     return {

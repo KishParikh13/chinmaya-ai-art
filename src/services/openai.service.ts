@@ -81,7 +81,7 @@ export async function editImage(
     });
 
     // Map response data to GeneratedImage format
-    const results: GeneratedImage[] = response.data.map((item) => ({
+    const results: GeneratedImage[] = (response.data ?? []).map((item) => ({
       b64_json: item.b64_json,
       url: item.url,
       revised_prompt: item.revised_prompt,
