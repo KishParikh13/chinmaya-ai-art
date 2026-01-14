@@ -2,57 +2,35 @@
  * Main App Component
  *
  * AI Illustration Sandbox using OpenAI GPT Image 1.5
+ * New canvas-based layout with floating prompt bar
  */
 
-import { Palette } from "lucide-react";
+import { useState } from "react";
 import { AppProvider } from "@/context/AppContext";
-import { ReferenceGallery } from "@/components/ReferenceGallery";
-import { PromptPanel } from "@/components/PromptPanel";
-import { GenerationPanel } from "@/components/GenerationPanel";
+import { FloatingPromptBar } from "@/components/FloatingPromptBar";
+import { ReferencesModal } from "@/components/ReferencesModal";
+import { ImageCanvas } from "@/components/ImageCanvas";
+import { Toaster } from "sonner";
 
 function AppContent() {
+  const [referencesOpen, setReferencesOpen] = useState(false);
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto flex h-16 items-center gap-3 px-4">
-          <Palette className="h-6 w-6 text-primary" />
-          <div>
-            <h1 className="text-xl font-bold">AI Illustration Sandbox</h1>
-            <p className="text-xs text-muted-foreground">
-              OpenAI GPT Image 1.5
-            </p>
-          </div>
-        </div>
-      </header>
+    <div className="h-screen w-screen bg-[#5a5a5a] relative overflow-hidden">
+      {/* Main Canvas Area */}
+      <ImageCanvas />
 
-      {/* Main Content */}
-      <main className="container mx-auto p-4 pb-8">
-        <div className="grid gap-6 lg:grid-cols-2">
-          {/* Left Column */}
-          <div className="space-y-6">
-            <PromptPanel />
-            <ReferenceGallery />
-          </div>
+      {/* Floating Prompt Bar */}
+      <FloatingPromptBar onOpenReferences={() => setReferencesOpen(true)} />
 
-          {/* Right Column */}
-          <div className="space-y-6">
-            <GenerationPanel />
-          </div>
-        </div>
-      </main>
+      {/* References Modal */}
+      <ReferencesModal
+        open={referencesOpen}
+        onOpenChange={setReferencesOpen}
+      />
 
-      {/* Footer */}
-      <footer className="border-t py-6 text-center text-sm text-muted-foreground">
-        <div className="container mx-auto px-4">
-          <p>
-            Built with React + TypeScript + Vite + Tailwind CSS
-          </p>
-          <p className="mt-1">
-            Powered by OpenAI GPT Image 1.5 API
-          </p>
-        </div>
-      </footer>
+      {/* Toast notifications */}
+      <Toaster position="top-center" />
     </div>
   );
 }
