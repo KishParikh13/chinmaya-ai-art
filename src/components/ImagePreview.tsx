@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { Download, X, FileImage, Loader2 } from "lucide-react";
+import { Download, X, FileImage, Loader2, Edit3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,6 +23,7 @@ import type { StoredImage } from "@/types/storage.types";
 import * as imageService from "@/services/image.service";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { SVGEditor } from "./SVGEditor";
 
 interface ImagePreviewProps {
   image: StoredImage | null;
@@ -32,6 +33,9 @@ interface ImagePreviewProps {
 
 export function ImagePreview({ image, open, onOpenChange }: ImagePreviewProps) {
   const [isConvertingSVG, setIsConvertingSVG] = useState(false);
+  const [svgEditorOpen, setSvgEditorOpen] = useState(false);
+  const [svgString, setSvgString] = useState<string | null>(null);
+  const [isLoadingSvgEditor, setIsLoadingSvgEditor] = useState(false);
 
   if (!image) return null;
 
@@ -53,6 +57,21 @@ export function ImagePreview({ image, open, onOpenChange }: ImagePreviewProps) {
       toast.error("Failed to convert image to SVG");
     } finally {
       setIsConvertingSVG(false);
+    }
+  };
+
+  const handleOpenSvgEditor = async () => {
+    setIsLoadingSvgEditor(true);
+    try {
+      // Convert to SVG first
+      const svg = await imageService.convertToSVG(image.data, "default");
+      setSvgString(svg);
+      setSvgEditorOpen(true);
+    } catch (error) {
+      console.error("Failed to convert to SVG:", error);
+      toast.error("Failed to prepare SVG editor");
+    } finally {
+      setIsLoadingSvgEditor(false);
     }
   };
 
@@ -152,6 +171,18 @@ export function ImagePreview({ image, open, onOpenChange }: ImagePreviewProps) {
             <X className="mr-2 h-4 w-4" />
             Close
           </Button>
+          <Button
+            variant="outline"
+            onClick={handleOpenSvgEditor}
+            disabled={isLoadingSvgEditor}
+          >
+            {isLoadingSvgEditor ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Edit3 className="mr-2 h-4 w-4" />
+            )}
+            Edit as SVG
+          </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" disabled={isConvertingSVG}>
@@ -185,6 +216,15 @@ export function ImagePreview({ image, open, onOpenChange }: ImagePreviewProps) {
           </Button>
         </div>
       </DialogContent>
+
+      {/* SVG Editor Modal */}
+      <SVGEditor
+        svgString={svgString}
+        originalImageData={image.data}
+        filename={image.filename || "image.png"}
+        open={svgEditorOpen}
+        onOpenChange={setSvgEditorOpen}
+      />
     </Dialog>
   );
 }
