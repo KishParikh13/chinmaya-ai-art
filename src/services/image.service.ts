@@ -5,6 +5,8 @@
  * Requirements: PNG format, square aspect ratio, <4MB file size
  */
 
+import ImageTracer from "imagetracerjs";
+import type { ImageTracerOptions, PresetName } from "imagetracerjs";
 import type { ValidationResult } from "@/types/app.types";
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB in bytes
@@ -407,4 +409,101 @@ function drawImageCentered(
   }
 
   ctx.drawImage(img, sx, sy, sw, sh, x, y, width, height);
+}
+
+/**
+ * SVG Conversion Options
+ * Available presets for different vectorization styles
+ */
+export const SVG_PRESETS: { name: PresetName; label: string; description: string }[] = [
+  { name: "default", label: "Default", description: "Balanced tracing with good detail" },
+  { name: "posterized2", label: "Posterized", description: "Simplified colors, poster-like effect" },
+  { name: "curvy", label: "Curvy", description: "Smooth, flowing curves" },
+  { name: "sharp", label: "Sharp", description: "Sharp edges, geometric look" },
+  { name: "detailed", label: "Detailed", description: "Maximum detail preservation" },
+  { name: "grayscale", label: "Grayscale", description: "Black and white conversion" },
+  { name: "artistic1", label: "Artistic", description: "Artistic stylization" },
+];
+
+/**
+ * Convert a base64 image to SVG string using imagetracerjs
+ *
+ * @param base64 - Base64 image string (with or without data prefix)
+ * @param options - ImageTracer options or preset name
+ * @returns Promise<string> - SVG string
+ */
+export async function convertToSVG(
+  base64: string,
+  options: ImageTracerOptions | PresetName = "default"
+): Promise<string> {
+  // Ensure data prefix is present
+  const imageSrc = restoreDataPrefix(base64);
+
+  // Load image into canvas to get ImageData
+  const imageData = await getImageDataFromBase64(imageSrc);
+
+  // Convert to SVG using imagetracerjs (synchronous)
+  const svgString = ImageTracer.imagedataToSVG(imageData, options);
+
+  return svgString;
+}
+
+/**
+ * Get ImageData from a base64 image string
+ */
+async function getImageDataFromBase64(base64: string): Promise<ImageData> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        reject(new Error("Failed to get canvas context"));
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      resolve(imageData);
+    };
+
+    img.onerror = () => reject(new Error("Failed to load image for SVG conversion"));
+    img.src = base64;
+  });
+}
+
+/**
+ * Download an SVG string as a file
+ */
+export function downloadSVG(svgString: string, filename: string): void {
+  const blob = new Blob([svgString], { type: "image/svg+xml" });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename.replace(/\.\w+$/, ".svg");
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Convert and download a base64 image as SVG
+ *
+ * @param base64 - Base64 image string
+ * @param filename - Original filename (extension will be changed to .svg)
+ * @param options - ImageTracer options or preset name
+ */
+export async function downloadImageAsSVG(
+  base64: string,
+  filename: string,
+  options: ImageTracerOptions | PresetName = "default"
+): Promise<void> {
+  const svgString = await convertToSVG(base64, options);
+  downloadSVG(svgString, filename);
 }

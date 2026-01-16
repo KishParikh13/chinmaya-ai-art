@@ -4,7 +4,8 @@
  * Modal dialog for viewing full-size images with metadata
  */
 
-import { Download, X } from "lucide-react";
+import { useState } from "react";
+import { Download, X, FileImage, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,9 +13,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { StoredImage } from "@/types/storage.types";
 import * as imageService from "@/services/image.service";
 import { format } from "date-fns";
+import { toast } from "sonner";
 
 interface ImagePreviewProps {
   image: StoredImage | null;
@@ -23,6 +31,8 @@ interface ImagePreviewProps {
 }
 
 export function ImagePreview({ image, open, onOpenChange }: ImagePreviewProps) {
+  const [isConvertingSVG, setIsConvertingSVG] = useState(false);
+
   if (!image) return null;
 
   const imageUrl = imageService.restoreDataPrefix(image.data, image.mimeType);
@@ -30,6 +40,20 @@ export function ImagePreview({ image, open, onOpenChange }: ImagePreviewProps) {
   const handleDownload = () => {
     const filename = image.filename || "image.png";
     imageService.downloadBase64Image(image.data, filename);
+  };
+
+  const handleExportSVG = async (preset: typeof imageService.SVG_PRESETS[number]) => {
+    setIsConvertingSVG(true);
+    try {
+      const filename = image.filename || "image.png";
+      await imageService.downloadImageAsSVG(image.data, filename, preset.name);
+      toast.success(`Exported as SVG (${preset.label})`);
+    } catch (error) {
+      console.error("SVG conversion failed:", error);
+      toast.error("Failed to convert image to SVG");
+    } finally {
+      setIsConvertingSVG(false);
+    }
   };
 
   return (
@@ -128,6 +152,33 @@ export function ImagePreview({ image, open, onOpenChange }: ImagePreviewProps) {
             <X className="mr-2 h-4 w-4" />
             Close
           </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" disabled={isConvertingSVG}>
+                {isConvertingSVG ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <FileImage className="mr-2 h-4 w-4" />
+                )}
+                Export SVG
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {imageService.SVG_PRESETS.map((preset) => (
+                <DropdownMenuItem
+                  key={preset.name}
+                  onClick={() => handleExportSVG(preset)}
+                >
+                  <div className="flex flex-col">
+                    <span className="font-medium">{preset.label}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {preset.description}
+                    </span>
+                  </div>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button onClick={handleDownload}>
             <Download className="mr-2 h-4 w-4" />
             Download
